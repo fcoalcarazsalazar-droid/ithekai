@@ -62,6 +62,13 @@
   a.btn.buy-azul { border-color: #4da3ff; }
   a.btn.buy-magenta { border-color: #ff4fc3; }
   span.btn.disabled { border-color: #555; color: #888; cursor: default; }
+  .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .galeria figure { margin: 0; }
+  .galeria figure.hero { grid-column: 1 / -1; }
+  .galeria img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid #333; }
+  .galeria figcaption { font-size: 12.5px; color: #bbb; text-align: center; margin-top: 6px; }
+  .ia-tag { display: inline-block; background: #ffb347; color: #000; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 1px 6px; margin-right: 4px; vertical-align: 1px; }
+  .nota-fotos { font-size: 12.5px; color: #999; text-align: center; margin-top: 14px; line-height: 1.5; }
   footer {
     margin-top: 44px;
     font-size: 12px;
@@ -78,6 +85,47 @@
   <h1 class="tagline">Sueña • Crea • Vive</h1>
 
   <main>
+
+    <!-- ================= SECCIÓN: LA DUFFEL PRO 35L =================
+         Galería de fotos. Las fotos de la muestra son reales (muestra
+         aprobada 2026-12-13); la vista completa de la negra es un render
+         con IA del diseño final, etiquetado como IA. Cuando llegue la
+         producción (a más tardar 22-ene-2027) se reemplazan por las
+         fotos reales de producción. -->
+    <section id="duffel">
+      <h2 class="section-title">La Duffel Pro 35L</h2>
+      <div class="galeria">
+        <figure class="hero">
+          <img src="img/duffel-azul-frente-bolsa.jpg" alt="Duffel Pro 35L azul, vista frontal con la bolsa delantera">
+          <figcaption>Azul — frente</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-magenta-frente-bolsa.jpg" alt="Duffel Pro 35L magenta, vista frontal">
+          <figcaption>Magenta — frente</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-negra-render-ia.jpg" alt="Duffel Pro 35L negra con logo bordado — imagen generada con IA del diseño final">
+          <figcaption><span class="ia-tag">IA</span>Negra — diseño final con logo</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-azul-interior-divisiones.jpg" alt="Interior de la Duffel Pro 35L con separadores internos">
+          <figcaption>Interior con separadores</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-magenta-compartimento-tenis-abierto.jpg" alt="Compartimento para zapatos de la Duffel Pro 35L abierto">
+          <figcaption>Compartimento para zapatos</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-azul-lateral-sillon.jpg" alt="Duffel Pro 35L azul, vista lateral">
+          <figcaption>Azul — lateral</figcaption>
+        </figure>
+        <figure>
+          <img src="img/duffel-negra-doblada-lateral.jpg" alt="Duffel Pro 35L negra doblada, lista para guardar">
+          <figcaption>Negra — se dobla y se guarda</figcaption>
+        </figure>
+      </div>
+      <p class="nota-fotos">Fotos reales de la muestra aprobada; la producción final lleva el logo bordado. La imagen de la negra completa fue generada con IA a partir del diseño final, que ya está en producción. Muy pronto subiremos las fotos de la producción.</p>
+    </section>
 
     <!-- ================= SECCIÓN: TIENDA =================
          Compras y contacto directo.
