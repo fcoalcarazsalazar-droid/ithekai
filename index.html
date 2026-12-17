@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITHEKAI — Sueña • Crea • Vive</title>
+<meta name="description" content="ITHEKAI — Sueña • Crea • Vive. Tienda, redes sociales y contenido que inspira.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px 40px;
+  }
+  .logo { width: 100%; max-width: 420px; height: auto; display: block; }
+  h1.tagline {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #d9d9d9;
+    text-align: center;
+  }
+  main { width: 100%; max-width: 420px; }
+  section { margin-top: 34px; }
+  h2.section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #999;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .links { display: flex; flex-direction: column; gap: 14px; }
+  a.btn, span.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 17px 20px;
+    border: 2px solid #fff;
+    border-radius: 14px;
+    color: #fff;
+    background: transparent;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    transition: background .15s ease, color .15s ease;
+  }
+  a.btn:active { background: #fff; color: #000; }
+  a.btn svg { flex: 0 0 auto; }
+  a.btn small { display: block; font-size: 12px; font-weight: 500; color: #bbb; }
+  a.btn.buy-azul { border-color: #4da3ff; }
+  a.btn.buy-magenta { border-color: #ff4fc3; }
+  span.btn.disabled { border-color: #555; color: #888; cursor: default; }
+  footer {
+    margin-top: 44px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= ENCABEZADO ================= -->
+  <img class="logo" src="logo.jpg" alt="ITHEKAI — Sueña • Crea • Vive">
+  <h1 class="tagline">Sueña • Crea • Vive</h1>
+
+  <main>
+
+    <!-- ================= SECCIÓN: TIENDA =================
+         Compras y contacto directo.
+         PARA AGREGAR UN PRODUCTO NUEVO: copia un botón <a class="btn"> dentro
+         de .links de esta sección y cambia texto + liga de pago.
+         El botón de Amazon se activa cambiando el <span class="btn disabled">
+         por un <a class="btn" href="URL_DEL_LISTING"> cuando el listing exista. -->
+    <section id="tienda">
+      <h2 class="section-title">Tienda</h2>
+      <div class="links">
+        <a class="btn buy-azul" href="https://mpago.la/2E2S67y" target="_blank" rel="noopener">Comprar Duffel Pro 35L — Azul</a>
+        <a class="btn buy-magenta" href="https://mpago.la/2Q8WTdW" target="_blank" rel="noopener">Comprar Duffel Pro 35L — Magenta</a>
+        <a class="btn" href="https://wa.me/525659711973" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/></svg>
+          WhatsApp — pedidos y dudas
+        </a>
+        <span class="btn disabled">Amazon — muy pronto</span>
+      </div>
+    </section>
+
+    <!-- ================= SECCIÓN: SÍGUENOS =================
+         Redes sociales de la tienda.
+         TikTok de tienda: aún no consta una cuenta propia de Ithekai;
+         cuando exista, agregar aquí su botón. -->
+    <section id="siguenos">
+      <h2 class="section-title">Síguenos</h2>
+      <div class="links">
+        <a class="btn" href="https://www.instagram.com/ithekaistore" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+          Instagram — @ithekaistore
+        </a>
+        <a class="btn" href="https://www.facebook.com/ithekai" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>
+          Facebook — Ithekai
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= SECCIÓN: CONTENIDO QUE INSPIRA =================
+         Cross-promo de los otros canales de Francisco.
+         PARA AGREGAR UN CANAL O VIDEO: copia un botón <a class="btn"> y
+         cambia nombre, descripción corta y liga. -->
+    <section id="contenido">
+      <h2 class="section-title">Contenido que inspira</h2>
+      <div class="links">
+        <a class="btn" href="https://www.youtube.com/@emprenderdesdeceroenmexico" target="_blank" rel="noopener">
+          <span>Emprender desde cero en México<small>El detrás de Ithekai, paso a paso</small></span>
+        </a>
+        <a class="btn" href="https://www.youtube.com/@LaForjaEstoicaMX" target="_blank" rel="noopener">
+          <span>La Forja Estoica<small>Estoicismo para la vida diaria</small></span>
+        </a>
+        <a class="btn" href="https://www.youtube.com/@RitmoDeAceroMX" target="_blank" rel="noopener">
+          <span>Ritmo de Acero<small>Música motivacional</small></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= SECCIONES FUTURAS =================
+         Cuando haya fotos y fichas de producto, crear aquí una sección
+         «Productos» con tarjetas (foto + nombre + botón de compra que
+         apunte a la sección Tienda), y una sección «Videos» con los
+         enlaces destacados. No hace falta tocar las secciones de arriba. -->
+
+  </main>
+
+  <footer>ITHEKAI © 2026</footer>
+</body>
+</html>
