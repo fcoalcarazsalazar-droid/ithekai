@@ -69,6 +69,41 @@
   .galeria figcaption { font-size: 12.5px; color: #bbb; text-align: center; margin-top: 6px; }
   .ia-tag { display: inline-block; background: #ffb347; color: #000; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 1px 6px; margin-right: 4px; vertical-align: 1px; }
   .nota-fotos { font-size: 12.5px; color: #999; text-align: center; margin-top: 14px; line-height: 1.5; }
+  /* ---------- Pedido con cotizador de envío ---------- */
+  .pedido { text-align: left; }
+  .paso-titulo { font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #999; margin: 24px 0 10px; }
+  .color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .color-opt { position: relative; display: block; cursor: pointer; }
+  .color-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .color-card { border: 2px solid #333; border-radius: 14px; overflow: hidden; display: block; background: #0a0a0a; height: 100%; }
+  .color-card img { width: 100%; height: 84px; object-fit: cover; display: block; }
+  .color-card .cname { display: block; text-align: center; font-weight: 700; font-size: 14px; padding: 8px 4px 2px; }
+  .color-card .cprice { display: block; text-align: center; font-size: 12px; color: #bbb; padding-bottom: 9px; }
+  .color-opt input:checked + .color-card { border-color: #fff; }
+  .color-opt input:checked + .color-card.azul { border-color: #4da3ff; }
+  .color-opt input:checked + .color-card.magenta { border-color: #ff4fc3; }
+  .color-opt input:focus-visible + .color-card { outline: 2px solid #ffb347; outline-offset: 2px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #d9d9d9; margin-bottom: 6px; }
+  .field input, .field textarea { width: 100%; padding: 13px 14px; border: 2px solid #333; border-radius: 12px; background: #0a0a0a; color: #fff; font-size: 16px; font-family: inherit; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: #fff; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ship-status { font-size: 13.5px; color: #bbb; margin: 2px 0 10px; line-height: 1.45; }
+  .ship-opt { display: block; margin-bottom: 8px; cursor: pointer; position: relative; }
+  .ship-opt input { position: absolute; opacity: 0; }
+  .ship-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 2px solid #333; border-radius: 12px; padding: 11px 13px; }
+  .ship-opt input:checked + .ship-card { border-color: #fff; }
+  .ship-opt input:focus-visible + .ship-card { outline: 2px solid #ffb347; outline-offset: 2px; }
+  .ship-name strong { display: block; font-size: 14.5px; }
+  .ship-name small { color: #999; font-size: 12px; }
+  .ship-best { display: inline-block; background: #ffb347; color: #000; font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+  .ship-price { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .resumen { border: 2px solid #fff; border-radius: 14px; padding: 16px; margin-top: 18px; font-size: 15px; line-height: 1.55; }
+  .resumen .r-total { font-size: 20px; font-weight: 800; margin-top: 8px; }
+  .resumen .r-preventa { font-size: 12.5px; color: #ffb347; margin-top: 8px; line-height: 1.45; }
+  .form-error { color: #ff8080; font-size: 13.5px; min-height: 18px; margin: 10px 0 2px; line-height: 1.4; }
+  .btn-pay { background: #fff; color: #000; margin-top: 12px; }
+  .pay-note { font-size: 12.5px; color: #999; text-align: center; margin-top: 12px; line-height: 1.5; }
   footer {
     margin-top: 44px;
     font-size: 12px;
@@ -128,18 +163,106 @@
     </section>
 
     <!-- ================= SECCIÓN: TIENDA =================
-         Compras y contacto directo.
-         PARA AGREGAR UN PRODUCTO NUEVO: copia un botón <a class="btn"> dentro
-         de .links de esta sección y cambia texto + liga de pago.
+         Pedido con cotizador de envío en vivo (ver el bloque .pedido y el
+         script ITHEKAI_CONFIG al final del archivo). Ya NO hay botones que
+         salten directo a la liga de pago: el cliente elige color, captura
+         su CP, ve las tarifas y el TOTAL antes de pagar.
+         PARA CAMBIAR LAS LIGAS DE PAGO: edita SOLO paymentLinks en
+         ITHEKAI_CONFIG (script al final).
          El botón de Amazon se activa cambiando el <span class="btn disabled">
          por un <a class="btn" href="URL_DEL_LISTING"> cuando el listing exista. -->
     <section id="tienda">
       <h2 class="section-title">Tienda</h2>
       <p style="text-align:center;color:#ffb347;font-weight:600;margin:0 0 12px;">📦 PREVENTA — la producción estará lista a más tardar el 22 de enero y tu mochila se envía en cuanto la tengamos.</p>
-      <div class="links">
-        <a class="btn" href="https://mpago.la/1Wsc5e8" target="_blank" rel="noopener">Comprar Duffel Pro 35L — Negra</a>
-        <a class="btn buy-azul" href="https://mpago.la/2E2S67y" target="_blank" rel="noopener">Comprar Duffel Pro 35L — Azul</a>
-        <a class="btn buy-magenta" href="https://mpago.la/2Q8WTdW" target="_blank" rel="noopener">Comprar Duffel Pro 35L — Magenta</a>
+
+      <!-- ============ PEDIDO CON COTIZADOR DE ENVÍO ============
+           Flujo (como Nova PC): 1) eliges color, 2) capturas tus datos y
+           tu código postal, 3) el envío se cotiza EN VIVO con EnvíaTodo
+           (intermediario nova-pc-cotizador, perfil "duffel") y eliges
+           paquetería, 4) ves el RESUMEN con el TOTAL antes de pagar.
+           El pedido se confirma por WhatsApp con todos los datos y la
+           paquetería elegida; el pago de la mochila va a la liga de
+           Mercado Pago del color elegido (ver ITHEKAI_CONFIG al final). -->
+      <div class="pedido">
+        <p class="paso-titulo">1 · Elige tu color</p>
+        <div class="color-grid" role="radiogroup" aria-label="Color de la Duffel Pro 35L">
+          <label class="color-opt">
+            <input type="radio" name="color" value="negra" checked>
+            <span class="color-card">
+              <img src="img/duffel-negra-render-ia.jpg" alt="Duffel Pro 35L negra — imagen generada con IA del diseño final">
+              <span class="cname">Negra <span class="ia-tag">IA</span></span>
+              <span class="cprice">$1,199</span>
+            </span>
+          </label>
+          <label class="color-opt">
+            <input type="radio" name="color" value="azul">
+            <span class="color-card azul">
+              <img src="img/duffel-azul-frente-bolsa.jpg" alt="Duffel Pro 35L azul rey, vista frontal">
+              <span class="cname">Azul rey</span>
+              <span class="cprice">$1,199</span>
+            </span>
+          </label>
+          <label class="color-opt">
+            <input type="radio" name="color" value="magenta">
+            <span class="color-card magenta">
+              <img src="img/duffel-magenta-frente-bolsa.jpg" alt="Duffel Pro 35L magenta, vista frontal">
+              <span class="cname">Magenta</span>
+              <span class="cprice">$1,199</span>
+            </span>
+          </label>
+        </div>
+
+        <p class="paso-titulo">2 · Tus datos de envío</p>
+        <div class="field">
+          <label for="f-nombre">Tu nombre *</label>
+          <input id="f-nombre" type="text" autocomplete="name" placeholder="Nombre y apellido">
+        </div>
+        <div class="field">
+          <label for="f-wa">Tu WhatsApp *</label>
+          <input id="f-wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej. 33 1234 5678">
+        </div>
+        <div class="field">
+          <label for="f-calle">Calle y número *</label>
+          <input id="f-calle" type="text" autocomplete="street-address" placeholder="Ej. Av. Vallarta 1234">
+        </div>
+        <div class="field">
+          <label for="f-colonia">Colonia *</label>
+          <input id="f-colonia" type="text" placeholder="Ej. Jardines del Sol">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-ciudad">Ciudad *</label>
+            <input id="f-ciudad" type="text" placeholder="Ej. Guadalajara">
+          </div>
+          <div class="field">
+            <label for="f-estado">Estado *</label>
+            <input id="f-estado" type="text" placeholder="Ej. Jalisco">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-cp">Código postal *</label>
+          <input id="f-cp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej. 06600">
+        </div>
+        <div class="field">
+          <label for="f-ref">Referencias (opcional)</label>
+          <textarea id="f-ref" rows="2" placeholder="Entre calles, color de la casa, a quién preguntar…"></textarea>
+        </div>
+
+        <p class="paso-titulo">3 · Tu envío</p>
+        <p class="ship-status" id="ship-status">Escribe tu código postal y cotizamos tu envío en vivo, con varias paqueterías para que elijas.</p>
+        <div id="ship-options"></div>
+
+        <div class="resumen" id="resumen"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <a class="btn" id="btn-wa" href="#" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/></svg>
+          Confirmar mi pedido por WhatsApp
+        </a>
+        <a class="btn btn-pay" id="btn-pay" href="#" target="_blank" rel="noopener">Pagar mi mochila — Mercado Pago</a>
+        <p class="pay-note">El pago de la mochila se hace en Mercado Pago con la liga de tu color. El envío que elegiste queda registrado en tu pedido y se cobra antes del despacho: aquí ves el total completo desde el inicio, sin sorpresas.</p>
+      </div>
+
+      <div class="links" style="margin-top:22px;">
         <a class="btn" href="https://wa.me/525659711973" target="_blank" rel="noopener">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/></svg>
           WhatsApp — pedidos y dudas
@@ -214,5 +337,266 @@
   </main>
 
   <footer>ITHEKAI © 2026</footer>
+
+<script>
+/* =====================================================================
+   ITHEKAI — Pedido Duffel Pro 35L con cotizador de envío en vivo.
+   Lógica replicada de la página de Nova PC (cotizador EnvíaTodo por
+   JSONP + resumen con total ANTES de pagar).
+
+   ⚠️ PUNTO DE PAGO (paymentLinks): hoy son las ligas de Mercado Pago
+   vigentes por color. Cuando Francisco cree las ligas nuevas de $1,199
+   (solo producto), se cambian SOLO estas tres URL y nada más.
+   Para cobrar producto + envío en UN SOLO cargo hace falta integrar
+   Mercado Pago Checkout Pro (preferencia creada desde el servidor con
+   la cuenta de MP de Francisco); ver ficha-tienda-cotizador.md.
+   ===================================================================== */
+var ITHEKAI_CONFIG = {
+  productName: "Duffel Pro 35L",
+  productPrice: 1199,
+  quoteUrl: "https://nova-pc-cotizador.novapcgdl.workers.dev/",
+  quoteModel: "duffel",
+  whatsappNumber: "525659711973",
+  colors: {
+    negra:   { label: "Negra",   paymentLink: "https://mpago.la/1Wsc5e8" },
+    azul:    { label: "Azul rey", paymentLink: "https://mpago.la/2E2S67y" },
+    magenta: { label: "Magenta", paymentLink: "https://mpago.la/2Q8WTdW" }
+  }
+};
+
+(function () {
+  var cfg = ITHEKAI_CONFIG;
+  var quoteSeq = 0;
+  var quoteState = { cp: "", status: "idle", rates: [], selected: 0, timer: null, startedFor: "" };
+
+  function $(id) { return document.getElementById(id); }
+  function money(n) {
+    return "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function money0(n) { return "$" + Number(n).toLocaleString("es-MX"); }
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function shipEtaText(iso) {
+    if (!iso) return "";
+    var raw = String(iso).replace(" ", "T");
+    var d = new Date(raw.length === 10 ? raw + "T12:00:00" : raw);
+    if (isNaN(d.getTime())) return "";
+    return "llega aprox. el " + d.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+  }
+  function serviceLabel(s) {
+    return String(s == null ? "" : s).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function selectedColor() {
+    var el = document.querySelector('input[name="color"]:checked');
+    return el ? el.value : "negra";
+  }
+  function formData() {
+    return {
+      nombre: $("f-nombre").value.trim(),
+      wa: $("f-wa").value.trim(),
+      calle: $("f-calle").value.trim(),
+      colonia: $("f-colonia").value.trim(),
+      ciudad: $("f-ciudad").value.trim(),
+      estado: $("f-estado").value.trim(),
+      cp: $("f-cp").value.trim(),
+      ref: $("f-ref").value.trim()
+    };
+  }
+  function validate(d) {
+    if (d.nombre.length < 3) return { field: "f-nombre", msg: "Escribe tu nombre completo para registrar tu pedido." };
+    if (d.wa.replace(/\D/g, "").length < 10) return { field: "f-wa", msg: "Escribe tu WhatsApp a 10 dígitos: por ahí te confirmamos tu pedido." };
+    if (!d.calle) return { field: "f-calle", msg: "Escribe la calle y número de entrega." };
+    if (!d.colonia) return { field: "f-colonia", msg: "Escribe la colonia de entrega." };
+    if (!d.ciudad) return { field: "f-ciudad", msg: "Escribe la ciudad de entrega." };
+    if (!d.estado) return { field: "f-estado", msg: "Escribe el estado de entrega." };
+    if (!/^\d{5}$/.test(d.cp)) return { field: "f-cp", msg: "Escribe tu código postal a 5 dígitos: con él cotizamos tu envío." };
+    return null;
+  }
+
+  /* ---------- Cotización en vivo (JSONP, igual que Nova PC) ---------- */
+  function currentShip() {
+    if (quoteState.status === "ok" && quoteState.rates.length) {
+      var idx = Math.min(quoteState.selected, quoteState.rates.length - 1);
+      return { status: "ok", amount: quoteState.rates[idx].total, rate: quoteState.rates[idx] };
+    }
+    if (quoteState.status === "loading") return { status: "loading", amount: null };
+    if (quoteState.status === "error") return { status: "error", amount: null };
+    return { status: "idle", amount: null };
+  }
+  function maybeQuote() {
+    var cp = $("f-cp").value.trim();
+    if (!/^\d{5}$/.test(cp)) {
+      quoteState = { cp: "", status: "idle", rates: [], selected: 0, timer: null, startedFor: "" };
+      renderShip();
+      return;
+    }
+    if (quoteState.cp === cp && (quoteState.status === "ok" || quoteState.status === "loading")) { renderShip(); return; }
+    quoteState.cp = cp;
+    quoteState.status = "loading";
+    quoteState.rates = [];
+    quoteState.selected = 0;
+    if (quoteState.timer) clearTimeout(quoteState.timer);
+    /* Debounce de ~600 ms: solo se cotiza el último CP tecleado. */
+    quoteState.timer = setTimeout(function () { fetchQuote(cp); }, 600);
+    renderShip();
+  }
+  function fetchQuote(cp) {
+    var cbName = "__ithekaiQuote" + (++quoteSeq);
+    var settled = false;
+    var script = document.createElement("script");
+    function finish(ok, rates) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (script.parentNode) script.parentNode.removeChild(script);
+      /* El callback queda como función vacía un rato: si la respuesta de
+         EnvíaTodo llega tarde (tras el timeout), no truena como error. */
+      globalThis[cbName] = function () {};
+      setTimeout(function () { try { delete globalThis[cbName]; } catch (e) { globalThis[cbName] = undefined; } }, 30000);
+      if (quoteState.cp !== cp) return; /* el CP cambió mientras cotizaba */
+      var clean = [];
+      (rates || []).forEach(function (r) {
+        var t = Number(r && r.total);
+        if (r && r.service && !isNaN(t)) {
+          clean.push({ service: serviceLabel(r.service), total: Math.round(t * 100) / 100, estimated_date: r.estimated_date, delivery_mode: r.delivery_mode });
+        }
+      });
+      if (ok && clean.length) {
+        quoteState.status = "ok";
+        quoteState.rates = clean;
+        quoteState.selected = 0; /* la más barata queda seleccionada */
+      } else {
+        quoteState.status = "error";
+        quoteState.rates = [];
+      }
+      renderShip();
+    }
+    var timer = setTimeout(function () { finish(false, null); }, 20000);
+    globalThis[cbName] = function (data) {
+      finish(!!(data && data.ok), data && data.rates ? data.rates : null);
+    };
+    script.onerror = function () { finish(false, null); };
+    script.src = cfg.quoteUrl + "?cp=" + encodeURIComponent(cp) +
+      "&modelo=" + encodeURIComponent(cfg.quoteModel) +
+      "&callback=" + cbName;
+    document.head.appendChild(script);
+  }
+
+  /* ---------- Render: opciones de envío + resumen ---------- */
+  function renderShip() {
+    var ship = currentShip();
+    var statusEl = $("ship-status");
+    var boxEl = $("ship-options");
+    if (ship.status === "ok") {
+      statusEl.textContent = "Elige tu paquetería:";
+      var html = "";
+      quoteState.rates.forEach(function (r, i) {
+        var eta = shipEtaText(r.estimated_date);
+        var mode = r.delivery_mode ? " · " + escHtml(r.delivery_mode) : "";
+        html += '<label class="ship-opt"><input type="radio" name="shipopt" value="' + i + '"' +
+          (i === quoteState.selected ? " checked" : "") + ">" +
+          '<span class="ship-card"><span class="ship-name"><strong>' + escHtml(r.service) +
+          (i === 0 ? '<span class="ship-best">Mejor precio</span>' : "") + "</strong>" +
+          "<small>" + (eta || "Fecha por confirmar") + mode + "</small></span>" +
+          '<span class="ship-price">' + money(r.total) + "</span></span></label>";
+      });
+      boxEl.innerHTML = html;
+      boxEl.querySelectorAll('input[name="shipopt"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          quoteState.selected = Number(radio.value);
+          renderShip();
+        });
+      });
+    } else {
+      boxEl.innerHTML = "";
+      if (ship.status === "loading") statusEl.textContent = "Cotizando tu envío en tiempo real…";
+      else if (ship.status === "error") statusEl.textContent = "No pudimos cotizar en vivo para ese código postal. No te preocupes: deja tu pedido por WhatsApp y te confirmamos el costo exacto de envío antes de despachar.";
+      else statusEl.textContent = "Escribe tu código postal y cotizamos tu envío en vivo, con varias paqueterías para que elijas.";
+    }
+    renderSummary(ship);
+  }
+  function renderSummary(ship) {
+    ship = ship || currentShip();
+    var color = cfg.colors[selectedColor()];
+    var lines = "Tu pedido: <strong>" + cfg.productName + " — " + color.label + "</strong><br>" +
+      "Mochila: <strong>" + money0(cfg.productPrice) + "</strong><br>";
+    var totalLine;
+    if (ship.status === "ok") {
+      var eta = shipEtaText(ship.rate.estimated_date);
+      lines += "Envío: <strong>" + money(ship.amount) + "</strong> con " + escHtml(ship.rate.service) +
+        (eta ? " · " + eta : "") + "<br>";
+      totalLine = '<div class="r-total">Total: ' + money(cfg.productPrice + ship.amount) + "</div>";
+    } else if (ship.status === "loading") {
+      lines += "Envío: <strong>cotizando…</strong><br>";
+      totalLine = '<div class="r-total">Total: ' + money0(cfg.productPrice) + " + envío por cotizar</div>";
+    } else {
+      lines += "Envío: <strong>por cotizar</strong> con tu código postal<br>";
+      totalLine = '<div class="r-total">Total: ' + money0(cfg.productPrice) + " + envío por cotizar</div>";
+    }
+    $("resumen").innerHTML = lines + totalLine +
+      '<p class="r-preventa">📦 Preventa: tu mochila se envía en cuanto la producción esté lista, a más tardar el 22 de enero.</p>';
+  }
+
+  /* ---------- Acciones: WhatsApp y pago ---------- */
+  function shipWaText(ship) {
+    if (ship.status === "ok") {
+      var eta = shipEtaText(ship.rate.estimated_date);
+      return ship.rate.service + " — " + money(ship.amount) + (eta ? " (" + eta + ")" : "");
+    }
+    return "Por cotizar con mi código postal";
+  }
+  function orderWaText() {
+    var d = formData();
+    var color = cfg.colors[selectedColor()];
+    var ship = currentShip();
+    var lines = [
+      "Hola, quiero pedir mi Duffel Pro 35L (PREVENTA).",
+      "",
+      "• Producto: " + cfg.productName + " — " + color.label,
+      "• Precio: " + money0(cfg.productPrice),
+      "• Envío: " + shipWaText(ship)
+    ];
+    if (ship.status === "ok") lines.push("• TOTAL: " + money(cfg.productPrice + ship.amount));
+    else lines.push("• TOTAL: " + money0(cfg.productPrice) + " + envío por cotizar");
+    lines.push("", "Mis datos:",
+      "• Nombre: " + d.nombre,
+      "• WhatsApp: " + d.wa,
+      "• Dirección: " + d.calle + ", Col. " + d.colonia + ", " + d.ciudad + ", " + d.estado + ", C.P. " + d.cp);
+    if (d.ref) lines.push("• Referencias: " + d.ref);
+    return lines.join("\n");
+  }
+  function gateAction(ev, isPay) {
+    var d = formData();
+    var err = validate(d);
+    var errEl = $("form-error");
+    if (err) {
+      ev.preventDefault();
+      errEl.textContent = err.msg;
+      $(err.field).focus();
+      if ($(err.field).scrollIntoView) $(err.field).scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    errEl.textContent = "";
+    if (isPay) {
+      $("btn-pay").href = cfg.colors[selectedColor()].paymentLink;
+    } else {
+      $("btn-wa").href = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(orderWaText());
+    }
+    return true;
+  }
+  $("btn-wa").addEventListener("click", function (ev) { gateAction(ev, false); });
+  $("btn-pay").addEventListener("click", function (ev) { gateAction(ev, true); });
+
+  /* ---------- Eventos del formulario ---------- */
+  $("f-cp").addEventListener("input", maybeQuote);
+  document.querySelectorAll('input[name="color"]').forEach(function (radio) {
+    radio.addEventListener("change", function () { renderSummary(); });
+  });
+  renderShip();
+})();
+</script>
 </body>
 </html>
