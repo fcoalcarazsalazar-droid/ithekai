@@ -174,6 +174,9 @@
     <section id="tienda">
       <h2 class="section-title">Tienda</h2>
       <p style="text-align:center;color:#ffb347;font-weight:600;margin:0 0 12px;">📦 PREVENTA — la producción estará lista a más tardar el 22 de enero y tu mochila se envía en cuanto la tengamos.</p>
+      <!-- Aviso de regreso de Mercado Pago (?pago=exito|pendiente|fallo&folio=...);
+           lo llena el script ITHEKAI_CONFIG al final. -->
+      <div id="pago-aviso" style="display:none;max-width:640px;margin:0 auto 16px;padding:14px 16px;border-radius:12px;text-align:center;font-weight:600;line-height:1.45;"></div>
 
       <!-- ============ PEDIDO CON COTIZADOR DE ENVÍO ============
            Flujo (como Nova PC): 1) eliges color, 2) capturas tus datos y
@@ -258,8 +261,8 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/></svg>
           Confirmar mi pedido por WhatsApp
         </a>
-        <a class="btn btn-pay" id="btn-pay" href="#" target="_blank" rel="noopener">Pagar mi mochila — Mercado Pago</a>
-        <p class="pay-note">El pago de la mochila se hace en Mercado Pago con la liga de tu color. El envío que elegiste queda registrado en tu pedido y se cobra antes del despacho: aquí ves el total completo desde el inicio, sin sorpresas.</p>
+        <a class="btn btn-pay" id="btn-pay" href="#" rel="noopener">Pagar con tarjeta — Mercado Pago</a>
+        <p class="pay-note">Con el botón de pago cubres el TOTAL en un solo cargo con tu tarjeta en Mercado Pago (mochila + el envío que elegiste). Al confirmarse el pago se genera tu etiqueta de envío automáticamente. Es PREVENTA: tu mochila se despacha en cuanto la producción esté lista, a más tardar el 22 de enero. Si prefieres, también puedes confirmar tu pedido por WhatsApp y pagar después.</p>
       </div>
 
       <div class="links" style="margin-top:22px;">
@@ -344,18 +347,21 @@
    Lógica replicada de la página de Nova PC (cotizador EnvíaTodo por
    JSONP + resumen con total ANTES de pagar).
 
-   ⚠️ PUNTO DE PAGO (paymentLinks): hoy son las ligas de Mercado Pago
-   vigentes por color. Cuando Francisco cree las ligas nuevas de $1,199
-   (solo producto), se cambian SOLO estas tres URL y nada más.
-   Para cobrar producto + envío en UN SOLO cargo hace falta integrar
-   Mercado Pago Checkout Pro (preferencia creada desde el servidor con
-   la cuenta de MP de Francisco); ver ficha-tienda-cotizador.md.
+   💳 PAGO CON TARJETA (Checkout Pro): el botón «Pagar» manda el pedido
+   al Worker ithekai-checkout, que crea una preferencia de Mercado Pago
+   por el TOTAL (mochila + envío elegido) y redirige al cliente a pagar
+   con su tarjeta; al aprobarse el pago, el Worker genera la etiqueta
+   de EnvíaTodo automáticamente. Ver ficha-checkout-pro.md.
+   Las paymentLinks por color quedan como RESPALDO: si el checkout en
+   línea no está disponible (p. ej. falta cargar la credencial de MP en
+   el Worker), el botón cae a la liga del color como antes.
    ===================================================================== */
 var ITHEKAI_CONFIG = {
   productName: "Duffel Pro 35L",
   productPrice: 1199,
   quoteUrl: "https://nova-pc-cotizador.novapcgdl.workers.dev/",
   quoteModel: "duffel",
+  checkoutUrl: "https://ithekai-checkout.novapcgdl.workers.dev/checkout",
   whatsappNumber: "525659711973",
   colors: {
     negra:   { label: "Negra",   paymentLink: "https://mpago.la/1Wsc5e8" },
@@ -538,6 +544,13 @@ var ITHEKAI_CONFIG = {
     }
     $("resumen").innerHTML = lines + totalLine +
       '<p class="r-preventa">📦 Preventa: tu mochila se envía en cuanto la producción esté lista, a más tardar el 22 de enero.</p>';
+    /* El botón de pago muestra el TOTAL que se cobrará con tarjeta. */
+    var payBtn = $("btn-pay");
+    if (payBtn && !payBtn.dataset.busy) {
+      payBtn.textContent = ship.status === "ok"
+        ? "Pagar " + money(cfg.productPrice + ship.amount) + " con tarjeta — Mercado Pago"
+        : "Pagar con tarjeta — Mercado Pago";
+    }
   }
 
   /* ---------- Acciones: WhatsApp y pago ---------- */
@@ -588,7 +601,99 @@ var ITHEKAI_CONFIG = {
     return true;
   }
   $("btn-wa").addEventListener("click", function (ev) { gateAction(ev, false); });
-  $("btn-pay").addEventListener("click", function (ev) { gateAction(ev, true); });
+
+  /* ---------- Pago con tarjeta: Checkout Pro (Worker) ----------
+     Manda el pedido al Worker ithekai-checkout, que re-cotiza el
+     envío en el servidor, crea la preferencia de Mercado Pago por el
+     TOTAL y devuelve init_point para redirigir al cliente a pagar.
+     Si el checkout en línea no está disponible, cae al respaldo:
+     la liga clásica del color (paymentLinks). */
+  var payBusy = false;
+  function payFallback(msg) {
+    $("form-error").textContent = msg;
+    window.open(cfg.colors[selectedColor()].paymentLink, "_blank", "noopener");
+  }
+  $("btn-pay").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    if (payBusy) return;
+    var d = formData();
+    var err = validate(d);
+    var errEl = $("form-error");
+    if (err) {
+      errEl.textContent = err.msg;
+      $(err.field).focus();
+      if ($(err.field).scrollIntoView) $(err.field).scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    var ship = currentShip();
+    if (ship.status !== "ok") {
+      errEl.textContent = "Para pagar con tarjeta primero cotiza tu envío: escribe tu código postal y elige una paquetería. Si tu CP no cotiza en vivo, confirma tu pedido por WhatsApp y te lo cotizamos por ahí.";
+      $("f-cp").focus();
+      return;
+    }
+    errEl.textContent = "";
+    payBusy = true;
+    var btn = $("btn-pay");
+    btn.dataset.busy = "1";
+    var originalLabel = btn.textContent;
+    btn.textContent = "Abriendo Mercado Pago…";
+    function restoreBtn() {
+      btn.textContent = originalLabel;
+      delete btn.dataset.busy;
+      payBusy = false;
+      renderSummary();
+    }
+    var payload = {
+      color: selectedColor(),
+      cliente: { nombre: d.nombre, wa: d.wa, calle: d.calle, colonia: d.colonia, ciudad: d.ciudad, estado: d.estado, cp: d.cp, ref: d.ref },
+      envio: { servicio: ship.rate.service, total: ship.amount }
+    };
+    fetch(cfg.checkoutUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().then(function (j) { return { status: r.status, j: j }; });
+    }).then(function (res) {
+      if (res.j && res.j.ok && res.j.init_point) {
+        window.location.href = res.j.init_point;
+        return;
+      }
+      restoreBtn();
+      payFallback("El pago en línea con el total no está disponible en este momento. Te abrimos la liga de Mercado Pago de tu mochila (el envío se liquida antes del despacho), o confirma tu pedido por WhatsApp si prefieres.");
+    }).catch(function () {
+      restoreBtn();
+      payFallback("No pudimos conectar con el servidor de pago. Te abrimos la liga de Mercado Pago de tu mochila, o confirma tu pedido por WhatsApp si prefieres.");
+    });
+  });
+
+  /* ---------- Aviso de regreso de Mercado Pago (?pago=...) ---------- */
+  (function pagoAviso() {
+    var params = new URLSearchParams(window.location.search);
+    var pago = params.get("pago");
+    if (!pago) return;
+    var box = $("pago-aviso");
+    if (!box) return;
+    var folio = params.get("folio") || "";
+    var txt = "", bg = "#1d2733";
+    if (pago === "exito") {
+      txt = "✅ ¡Pago confirmado!" + (folio ? " Tu pedido es el " + folio + "." : "") +
+        " Es PREVENTA: tu etiqueta de envío ya quedó generada y tu mochila se despacha en cuanto la producción esté lista, a más tardar el 22 de enero. Te confirmamos por WhatsApp.";
+      bg = "#14301d";
+    } else if (pago === "pendiente") {
+      txt = "⏳ Tu pago quedó en proceso de confirmación." + (folio ? " Pedido " + folio + "." : "") +
+        " En cuanto Mercado Pago lo apruebe se genera tu etiqueta y te avisamos por WhatsApp. Es PREVENTA: el despacho es al estar lista la producción, a más tardar el 22 de enero.";
+      bg = "#33301a";
+    } else if (pago === "fallo") {
+      txt = "⚠️ El pago no se completó y tu pedido no quedó pagado. Puedes intentarlo de nuevo con el botón de pago o confirmar tu pedido por WhatsApp.";
+      bg = "#3a1f1f";
+    }
+    if (!txt) return;
+    box.textContent = txt;
+    box.style.background = bg;
+    box.style.display = "block";
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  })();
 
   /* ---------- Eventos del formulario ---------- */
   $("f-cp").addEventListener("input", maybeQuote);
