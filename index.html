@@ -104,6 +104,13 @@
   .form-error { color: #ff8080; font-size: 13.5px; min-height: 18px; margin: 10px 0 2px; line-height: 1.4; }
   .btn-pay { background: #fff; color: #000; margin-top: 12px; }
   .pay-note { font-size: 12.5px; color: #999; text-align: center; margin-top: 12px; line-height: 1.5; }
+  .pay-note a { color: #fff; font-weight: 700; }
+  /* ---------- Seguimiento de pedido ---------- */
+  .track-box { border: 2px solid #fff; border-radius: 14px; padding: 16px; margin-top: 16px; font-size: 15px; line-height: 1.55; text-align: left; }
+  .track-box .t-estado { font-size: 17px; font-weight: 800; display: block; margin-bottom: 6px; }
+  .track-box .t-preventa { font-size: 12.5px; color: #ffb347; margin-top: 8px; line-height: 1.45; }
+  .track-box .btn { margin-top: 10px; }
+  .track-alt { font-size: 13px; color: #999; text-align: center; margin: 12px 0 4px; line-height: 1.45; }
   footer {
     margin-top: 44px;
     font-size: 12px;
@@ -255,6 +262,7 @@
         <p class="ship-status" id="ship-status">Escribe tu código postal y cotizamos tu envío en vivo, con varias paqueterías para que elijas.</p>
         <div id="ship-options"></div>
 
+        <p class="paso-titulo">4 · Revisa tu pedido y paga</p>
         <div class="resumen" id="resumen"></div>
         <p class="form-error" id="form-error" role="alert"></p>
         <a class="btn" id="btn-wa" href="#" target="_blank" rel="noopener">
@@ -263,6 +271,7 @@
         </a>
         <a class="btn btn-pay" id="btn-pay" href="#" rel="noopener">Pagar con tarjeta — Mercado Pago</a>
         <p class="pay-note">Con el botón de pago cubres el TOTAL en un solo cargo con tu tarjeta en Mercado Pago (mochila + el envío que elegiste). Al confirmarse el pago se genera tu etiqueta de envío automáticamente. Es PREVENTA: tu mochila se despacha en cuanto la producción esté lista, a más tardar el 22 de enero. Si prefieres, también puedes confirmar tu pedido por WhatsApp y pagar después.</p>
+        <p class="pay-note">¿Dudas o algún problema con tu pedido o tu pago? <a href="https://wa.me/525659711973" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y te ayudamos.</p>
       </div>
 
       <div class="links" style="margin-top:22px;">
@@ -271,6 +280,34 @@
           WhatsApp — pedidos y dudas
         </a>
         <span class="btn disabled">Amazon — muy pronto</span>
+      </div>
+    </section>
+
+    <!-- ================= SECCIÓN: SIGUE TU PEDIDO =================
+         Seguimiento sin cuenta: folio + clave (vista completa, incluye
+         la etiqueta en PDF) o folio + WhatsApp del pedido (vista
+         básica). Consulta al Worker ithekai-checkout (/pedido o
+         /consulta); ver el script al final y ficha-checkout-pro.md. -->
+    <section id="seguimiento">
+      <h2 class="section-title">Sigue tu pedido</h2>
+      <div class="pedido">
+        <div class="field">
+          <label for="t-folio">Tu folio de pedido</label>
+          <input id="t-folio" type="text" placeholder="Ej. ITK-20261223-ABC123" autocomplete="off" style="text-transform:uppercase;">
+        </div>
+        <div class="field">
+          <label for="t-clave">Tu clave</label>
+          <input id="t-clave" type="text" placeholder="La clave que te dimos al pagar" autocomplete="off" style="text-transform:uppercase;">
+        </div>
+        <p class="track-alt">¿No tienes tu clave a la mano? Déjala vacía y escribe el WhatsApp con el que hiciste tu pedido:</p>
+        <div class="field">
+          <label for="t-wa">Tu WhatsApp (sin clave)</label>
+          <input id="t-wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej. 33 1234 5678">
+        </div>
+        <p class="form-error" id="track-error" role="alert"></p>
+        <a class="btn" id="btn-track" href="#" rel="noopener">Consultar mi pedido</a>
+        <div class="track-box" id="track-result" style="display:none;"></div>
+        <p class="pay-note">¿No encuentras tu pedido? <a href="https://wa.me/525659711973" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con tu folio y te ayudamos.</p>
       </div>
     </section>
 
@@ -362,6 +399,7 @@ var ITHEKAI_CONFIG = {
   quoteUrl: "https://nova-pc-cotizador.novapcgdl.workers.dev/",
   quoteModel: "duffel",
   checkoutUrl: "https://ithekai-checkout.novapcgdl.workers.dev/checkout",
+  workerBase: "https://ithekai-checkout.novapcgdl.workers.dev",
   whatsappNumber: "525659711973",
   colors: {
     negra:   { label: "Negra",   paymentLink: "https://mpago.la/1Wsc5e8" },
@@ -656,6 +694,14 @@ var ITHEKAI_CONFIG = {
       return r.json().then(function (j) { return { status: r.status, j: j }; });
     }).then(function (res) {
       if (res.j && res.j.ok && res.j.init_point) {
+        /* Guarda folio y clave en ESTE navegador: al volver de Mercado
+           Pago (y en visitas futuras) el cliente puede dar seguimiento
+           sin teclearlos. Es solo una comodidad local; la clave sigue
+           siendo la llave real y también se muestra en el aviso de
+           regreso para que la anote. */
+        try {
+          window.localStorage.setItem("ithekai_pedido", JSON.stringify({ folio: res.j.folio, clave: res.j.clave }));
+        } catch (e) { /* modo privado: sin guardado, no pasa nada */ }
         window.location.href = res.j.init_point;
         return;
       }
@@ -666,6 +712,131 @@ var ITHEKAI_CONFIG = {
       payFallback("No pudimos conectar con el servidor de pago. Te abrimos la liga de Mercado Pago de tu mochila, o confirma tu pedido por WhatsApp si prefieres.");
     });
   });
+
+  /* ---------- Seguimiento de pedido (folio + clave / folio + WhatsApp) ---------- */
+  var ESTADO_TEXTO = {
+    pendiente_pago: "🕐 Pedido registrado — estamos esperando la confirmación de tu pago.",
+    pagado: "✅ Pago confirmado — estamos generando tu etiqueta de envío.",
+    pagado_sin_etiqueta: "✅ Pago confirmado — estamos preparando tu etiqueta; vuelve a consultar en unos minutos.",
+    etiqueta_generada: "🏷️ ¡Etiqueta lista! Tu paquete se entrega a la paquetería en cuanto se despache.",
+    revision_manual: "✅ Pago recibido — estamos revisando tu pedido y te contactamos por WhatsApp.",
+    pago_no_completado: "⚠️ El pago no se completó. Si crees que sí se cobró, escríbenos por WhatsApp.",
+    error_preferencia: "⚠️ Hubo un problema al registrar tu pago. Escríbenos por WhatsApp y lo resolvemos."
+  };
+  function estadoTexto(estado) {
+    return ESTADO_TEXTO[estado] || "Estado de tu pedido: " + estado;
+  }
+  function guardarPedidoLocal(folio, clave) {
+    try {
+      window.localStorage.setItem("ithekai_pedido", JSON.stringify({ folio: folio, clave: clave }));
+    } catch (e) { /* sin guardado local: el cliente anota sus datos */ }
+  }
+  function pedidoLocal() {
+    try {
+      var raw = window.localStorage.getItem("ithekai_pedido");
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return (d && d.folio && d.clave) ? d : null;
+    } catch (e) { return null; }
+  }
+  function renderTrackResult(p, conClave, folioUsado, claveUsada) {
+    var box = $("track-result");
+    var html = '<span class="t-estado">' + escHtml(estadoTexto(p.estado)) + "</span>" +
+      "Pedido <strong>" + escHtml(p.folio) + "</strong><br>" +
+      "Producto: <strong>" + escHtml(p.producto) + " — " + escHtml(p.color) + "</strong><br>" +
+      "Mochila: " + money0(p.precio_producto) + " · Envío: " + money(p.envio.total) +
+      " (" + escHtml(p.envio.servicio) + (p.envio.delivery_mode ? ", " + escHtml(p.envio.delivery_mode) : "") + ")<br>" +
+      "<strong>Total pagado: " + money(p.total) + "</strong>";
+    var eta = shipEtaText(p.envio.estimated_date);
+    if (eta && !p.guia) html += "<br>Fecha estimada de entrega al cotizar: " + eta + ".";
+    if (p.guia && p.guia.tracking_id) {
+      html += "<br><br>📦 Tu guía: <strong>" + escHtml(p.guia.tracking_id) + "</strong>" +
+        (p.guia.servicio ? " · " + escHtml(p.guia.servicio) : "");
+      if (p.guia.tracking_link) {
+        html += '<a class="btn" href="' + escHtml(p.guia.tracking_link) + '" target="_blank" rel="noopener">Rastrear mi paquete</a>';
+      }
+    }
+    if (conClave && p.etiqueta_disponible) {
+      html += '<a class="btn" href="' + cfg.workerBase + "/etiqueta/" + encodeURIComponent(folioUsado) +
+        "?k=" + encodeURIComponent(claveUsada) + '" target="_blank" rel="noopener">Ver mi etiqueta (PDF)</a>';
+    }
+    if (p.preventa && p.nota_preventa && ["pagado", "pagado_sin_etiqueta", "etiqueta_generada", "revision_manual"].indexOf(p.estado) >= 0) {
+      html += '<p class="t-preventa">📦 PREVENTA: ' + escHtml(p.nota_preventa) + "</p>";
+    }
+    box.innerHTML = html;
+    box.style.display = "block";
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  var trackBusy = false;
+  $("btn-track").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    if (trackBusy) return;
+    var folio = $("t-folio").value.trim().toUpperCase();
+    var clave = $("t-clave").value.trim().toUpperCase();
+    var wa = $("t-wa").value.replace(/\D/g, "").slice(-10);
+    var errEl = $("track-error");
+    var resultBox = $("track-result");
+    errEl.textContent = "";
+    if (!folio) {
+      errEl.textContent = "Escribe tu folio de pedido (te lo dimos al pagar, empieza con ITK-).";
+      $("t-folio").focus();
+      return;
+    }
+    if (!clave && wa.length < 10) {
+      errEl.textContent = "Escribe tu clave, o deja la clave vacía y escribe el WhatsApp con el que hiciste tu pedido.";
+      $("t-clave").focus();
+      return;
+    }
+    trackBusy = true;
+    var btn = $("btn-track");
+    var original = btn.textContent;
+    btn.textContent = "Consultando…";
+    function done() { btn.textContent = original; trackBusy = false; }
+    function fallo(msg) {
+      done();
+      resultBox.style.display = "none";
+      errEl.textContent = msg;
+    }
+    if (clave) {
+      fetch(cfg.workerBase + "/pedido/" + encodeURIComponent(folio) + "?k=" + encodeURIComponent(clave))
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+        .then(function (res) {
+          done();
+          if (res.j && res.j.ok && res.j.pedido) {
+            guardarPedidoLocal(folio, clave);
+            renderTrackResult(res.j.pedido, true, folio, clave);
+          } else if (res.status === 403) {
+            fallo("Esa clave no coincide con el folio. Revísala tal como te la dimos, o consulta con tu folio + WhatsApp.");
+          } else {
+            fallo("No encontramos un pedido con ese folio. Revísalo y vuelve a intentarlo.");
+          }
+        })
+        .catch(function () { fallo("No pudimos conectar con el servidor. Inténtalo de nuevo en un momento."); });
+    } else {
+      fetch(cfg.workerBase + "/consulta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folio: folio, wa: wa })
+      })
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+        .then(function (res) {
+          done();
+          if (res.j && res.j.ok && res.j.pedido) {
+            renderTrackResult(res.j.pedido, false, folio, "");
+          } else {
+            fallo("No encontramos un pedido con ese folio y ese WhatsApp. Revisa ambos datos; si pediste por WhatsApp con otro número, prueba con ese.");
+          }
+        })
+        .catch(function () { fallo("No pudimos conectar con el servidor. Inténtalo de nuevo en un momento."); });
+    }
+  });
+  /* Precarga folio y clave guardados en este navegador (del último pago). */
+  (function precargarSeguimiento() {
+    var d = pedidoLocal();
+    if (!d) return;
+    if ($("t-folio") && !$("t-folio").value) $("t-folio").value = d.folio;
+    if ($("t-clave") && !$("t-clave").value) $("t-clave").value = d.clave;
+  })();
 
   /* ---------- Aviso de regreso de Mercado Pago (?pago=...) ---------- */
   (function pagoAviso() {
@@ -693,6 +864,42 @@ var ITHEKAI_CONFIG = {
     box.style.background = bg;
     box.style.display = "block";
     if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+    /* Con el token de regreso (rt) el Worker devuelve la clave y el
+       estado actual: se agregan al aviso para que el cliente guarde
+       sus datos de seguimiento. Sin rt, si este navegador guardó el
+       pedido al pagar, se consulta el estado con folio + clave. */
+    var rt = params.get("rt") || "";
+    function agregarDetalle(clave, pedido) {
+      var extra = "";
+      if (folio) extra += "<br><br>Tu folio: <strong>" + escHtml(folio) + "</strong>";
+      if (clave) extra += "<br>Tu clave: <strong>" + escHtml(clave) + "</strong>";
+      if (pedido) extra += "<br>Estado: " + escHtml(estadoTexto(pedido.estado));
+      extra += "<br><br>Guarda tu folio y tu clave: con ellos ves tu pedido y rastreas tu guía en la sección «Sigue tu pedido» de esta misma página.";
+      box.innerHTML = escHtml(txt) + extra;
+      if (folio && $("t-folio")) $("t-folio").value = folio;
+      if (clave && $("t-clave")) $("t-clave").value = clave;
+    }
+    if (folio && rt) {
+      fetch(cfg.workerBase + "/regreso/" + encodeURIComponent(folio) + "?rt=" + encodeURIComponent(rt))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok && j.clave) {
+            guardarPedidoLocal(folio, j.clave);
+            agregarDetalle(j.clave, j.pedido);
+          }
+        })
+        .catch(function () { /* el aviso básico ya se mostró */ });
+    } else if (folio) {
+      var d = pedidoLocal();
+      if (d && d.folio === folio) {
+        fetch(cfg.workerBase + "/pedido/" + encodeURIComponent(folio) + "?k=" + encodeURIComponent(d.clave))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.ok && j.pedido) agregarDetalle(d.clave, j.pedido);
+          })
+          .catch(function () { /* el aviso básico ya se mostró */ });
+      }
+    }
   })();
 
   /* ---------- Eventos del formulario ---------- */
